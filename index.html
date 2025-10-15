@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presença Fácil</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      max-width: 400px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 25px;
+    }
+    h1, h2 {
+      color: #2b8a3e;
+      margin-bottom: 20px;
+    }
+    button {
+      width: 100%;
+      background: #2b8a3e;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #237733;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .prof-list li {
+      background: #e8f5e9;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      list-style: none;
+      cursor: pointer;
+    }
+    .prof-list li:hover {
+      background: #c8e6c9;
+    }
+    .back {
+      background: #999;
+    }
+    .logo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .logo svg {
+      width: 40px;
+      height: 40px;
+    }
+    .logo span {
+      font-size: 22px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="app"></div>
+
+  <script>
+    const professores = [
+      { id: 1, nome: "Marcus Lins", materia: "Matemática" },
+      { id: 2, nome: "Matheus Ganem", materia: "Programação Visual" },
+      { id: 3, nome: "Rosane", materia: "Português" },
+      { id: 4, nome: "Fabiane", materia: "Física" },
+      { id: 5, nome: "Ivanice", materia: "Geografia" },
+      { id: 6, nome: "Edjan", materia: "Redes de Computadores II" },
+    ];
+
+    let usuario = null;
+    let pagina = "inicio";
+
+    const app = document.getElementById("app");
+
+    function render() {
+      if (pagina === "inicio") {
+        app.innerHTML = `
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5L12 3l9 7.5v8.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z" stroke="#333" stroke-width="1.2"/>
+              <path d="M8 12.5l2.5 2.5L16 9" stroke="#2BB673" stroke-width="1.8"/>
+            </svg>
+            <span>Presença Fácil</span>
+          </div>
+          <h2>Escolha de Perfil</h2>
+          <button onclick="irPara('loginAluno')">Acesso como Aluno</button>
+          <button onclick="irPara('loginProfessor')">Acesso como Professor</button>
+        `;
+      }
+
+      if (pagina === "loginAluno" || pagina === "loginProfessor") {
+        app.innerHTML = `
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5L12 3l9 7.5v8.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.5z" stroke="#333" stroke-width="1.2"/>
+              <path d="M8 12.5l2.5 2.5L16 9" stroke="#2BB673" stroke-width="1.8"/>
+            </svg>
+            <span>Presença Fácil</span>
+          </div>
+          <h2>Login</h2>
+          <input id="usuario" placeholder="Usuário" />
+          <input id="senha" type="password" placeholder="Senha" />
+          <button onclick="fazerLogin()">Entrar</button>
+          <button class="back" onclick="irPara('inicio')">Voltar</button>
+        `;
+      }
+
+      if (pagina === "listaProfessores") {
+        app.innerHTML = `
+          <h2>Escolha o Professor</h2>
+          <input id="busca" placeholder="Buscar professor..." oninput="renderProfessores()" />
+          <ul class="prof-list" id="prof-list"></ul>
+          <button class="back" onclick="irPara('inicio')">Sair</button>
+        `;
+        renderProfessores();
+      }
+
+      if (pagina === "professorArea") {
+        app.innerHTML = `
+          <h2>Área do Professor</h2>
+          <p>Bem-vindo, <b>${usuario.nome}</b>!</p>
+          <p>Em breve você poderá visualizar presenças e turmas.</p>
+          <button class="back" onclick="irPara('inicio')">Sair</button>
+        `;
+      }
+    }
+
+    function irPara(pg) {
+      pagina = pg;
+      render();
+    }
+
+    function fazerLogin() {
+      const nome = document.getElementById("usuario").value;
+      if (!nome) return alert("Digite seu nome!");
+      usuario = {
+        nome,
+        tipo: pagina === "loginProfessor" ? "professor" : "aluno",
+      };
+      if (usuario.tipo === "aluno") irPara("listaProfessores");
+      else irPara("professorArea");
+    }
+
+    function renderProfessores() {
+      const busca = document.getElementById("busca").value.toLowerCase();
+      const lista = document.getElementById("prof-list");
+      lista.innerHTML = professores
+        .filter(p => p.nome.toLowerCase().includes(busca))
+        .map(p => `
+          <li onclick="registrarPresenca('${p.nome}')">
+            <b>${p.nome}</b> — ${p.materia}
+          </li>
+        `)
+        .join("");
+    }
+
+    function registrarPresenca(nomeProf) {
+      const agora = new Date();
+      const data = agora.toLocaleDateString();
+      const hora = agora.toLocaleTimeString();
+      alert(`✅ Presença registrada com o professor ${nomeProf}\n${data} ${hora}`);
+    }
+
+    render();
+  </script>
+</body>
+</html>
